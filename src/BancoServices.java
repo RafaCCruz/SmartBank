@@ -6,10 +6,24 @@ import java.util.List;
 public class BancoServices {
     private List<Conta> contas = new ArrayList<>();
 
-    // Criar conta
+    // 🔹 Criar conta
     public void criarConta() {
         String nome = JOptionPane.showInputDialog("Nome do cliente:");
-        String cpf = JOptionPane.showInputDialog("CPF do cliente:");
+        String cpf;
+
+        // 🔸 Loop para garantir CPF válido e único
+        do {
+            cpf = JOptionPane.showInputDialog("CPF do cliente:");
+            if (!Validador.validarCPF(cpf)) {
+                JOptionPane.showMessageDialog(null, "CPF inválido! Digite novamente.");
+                continue;
+            }
+            if (cpfJaCadastrado(cpf)) {
+                JOptionPane.showMessageDialog(null, "Esse CPF já está cadastrado!");
+                cpf = null; // força repetir o loop
+            }
+        } while (cpf == null);
+
         Cliente cliente = new Cliente(nome, cpf);
 
         String[] opcoes = {"Conta Corrente", "Conta Poupança"};
@@ -29,10 +43,21 @@ public class BancoServices {
 
         contas.add(conta);
         JOptionPane.showMessageDialog(null,
-                "Conta criada com sucesso!\nNúmero: " + conta.getNumero());
+                "✅ Conta criada com sucesso!\nNúmero: " + conta.getNumero() +
+                        "\nCliente: " + cliente.getNome());
     }
 
-    // Buscar conta pelo número
+    // 🔹 Verifica se CPF já existe
+    private boolean cpfJaCadastrado(String cpf) {
+        for (Conta conta : contas) {
+            if (conta.getCliente().getCpf().equals(cpf)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 🔹 Buscar conta pelo número
     public Conta buscarConta(int numero) {
         for (Conta c : contas) {
             if (c.getNumero() == numero) {
@@ -42,7 +67,7 @@ public class BancoServices {
         return null;
     }
 
-    // Depositar
+    // 🔹 Depositar
     public void depositar() {
         int numero = Integer.parseInt(JOptionPane.showInputDialog("Número da conta:"));
         Conta conta = buscarConta(numero);
@@ -54,7 +79,7 @@ public class BancoServices {
         }
     }
 
-    // Sacar
+    // 🔹 Sacar
     public void sacar() {
         int numero = Integer.parseInt(JOptionPane.showInputDialog("Número da conta:"));
         Conta conta = buscarConta(numero);
@@ -66,7 +91,7 @@ public class BancoServices {
         }
     }
 
-    // Transferir
+    // 🔹 Transferir
     public void transferir() {
         int origemNum = Integer.parseInt(JOptionPane.showInputDialog("Número da conta de origem:"));
         Conta origem = buscarConta(origemNum);
@@ -82,7 +107,7 @@ public class BancoServices {
         }
     }
 
-    // Consultar saldo
+    // 🔹 Consultar saldo
     public void consultarSaldo() {
         int numero = Integer.parseInt(JOptionPane.showInputDialog("Número da conta:"));
         Conta conta = buscarConta(numero);
@@ -94,7 +119,7 @@ public class BancoServices {
         }
     }
 
-    // Rendimento (apenas para poupança)
+    // 🔹 Aplicar rendimento (apenas para poupança)
     public void aplicarRendimento() {
         int numero = Integer.parseInt(JOptionPane.showInputDialog("Número da conta poupança:"));
         Conta conta = buscarConta(numero);
@@ -105,8 +130,13 @@ public class BancoServices {
         }
     }
 
-    // Listar todas as contas
+    // 🔹 Listar todas as contas
     public void listarContas() {
+        if (contas.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Nenhuma conta cadastrada!");
+            return;
+        }
+
         StringBuilder sb = new StringBuilder("=== Contas cadastradas ===\n");
         for (Conta c : contas) {
             sb.append(c.toString()).append("\n-------------------\n");

@@ -1,13 +1,28 @@
 
-
 public class Validador {
 
-    // Valida CPF (formato e cálculo)
+    // ✅ Valida nome (sem números, símbolos e com pelo menos 2 palavras)
+    public static boolean validarNome(String nome) {
+        if (nome == null || nome.trim().isEmpty()) {
+            return false;
+        }
+
+        // Nome deve ter apenas letras e espaços
+        String regex = "^[A-Za-zÀ-ÖØ-öø-ÿ\\s]+$";
+        boolean formatoValido = nome.matches(regex);
+
+        // Deve ter pelo menos um espaço (nome e sobrenome)
+        boolean temSobrenome = nome.trim().contains(" ");
+
+        return formatoValido && temSobrenome;
+    }
+
+    // ✅ Valida CPF (com cálculo dos dígitos verificadores)
     public static boolean validarCPF(String cpf) {
-        cpf = cpf.replaceAll("[^0-9]", ""); // remove pontos e traços
+        cpf = cpf.replaceAll("[^0-9]", "");
 
         if (cpf.length() != 11 || cpf.matches("(\\d)\\1{10}")) {
-            return false; // invalida cpfs com todos dígitos iguais
+            return false;
         }
 
         try {
@@ -31,7 +46,7 @@ public class Validador {
         }
     }
 
-    // Valida e-mail usando expressão regular
+    // ✅ Valida e-mail com regex
     public static boolean validarEmail(String email) {
         String regex = "^[\\w._%+-]+@[\\w.-]+\\.[a-zA-Z]{2,}$";
         return email != null && email.matches(regex);
